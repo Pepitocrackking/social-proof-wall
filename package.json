@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "social-proof-wall",
   "private": true,
   "packageManager": "pnpm@12.14.0",
@@ -11,6 +11,7 @@
     "db:reset": "supabase db reset"
   },
   "devDependencies": {
+    "playwright-core": "^1.65.2",
     "supabase": "^2.0.0"
   }
 }

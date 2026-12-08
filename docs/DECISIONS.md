@@ -42,3 +42,11 @@
 - Rate limit: ventana deslizante con `pg_advisory_xact_lock`; los intentos rechazados no se registran. `check_rate_limit(bucket, key, limit, window)` devuelve `(allowed, remaining, retry_after_seconds)`.
 - `submit_testimonial` en v1 solo acepta `image` (máx. 3); `video` se rechaza con SQLSTATE 22023.
 - Errores para la ruta server-side: `P0001 invalid_or_used_token`, `22023 too_many_media | invalid_media | invalid_answers`, `23514` (check: rating/longitudes).
+
+## Fase 2 (2026-12-08)
+- **Next.js 16 + Cache Components:** `middleware` se llama `proxy.ts`; todo lo que lee cookies va dentro de `<Suspense>` (el layout del dashboard envuelve a `children`). `PageProps<"/ruta">` requiere `next typegen`.
+- **Organización activa:** la primera membresía del usuario (sin selector multi-org por ahora).
+- **Logo del space:** se sube por Server Action con `service_role` DESPUÉS de que el usuario escribe en el space (RLS admin) → bucket `avatars/logos/<space_id>/`. `serverActions.bodySizeLimit = 3mb`.
+- **Acceso a space ajeno:** `notFound()` dentro de Suspense devuelve HTTP 200 con la UI de 404 (streaming); los datos no se filtran (RLS). 
+- **Aviso conocido:** en logs de `next start` aparece "unstable Date.now() while prerendering" originado en `_emitInitialSession` de supabase-js (promesa desacoplada); no afecta al render ni a la funcionalidad.
+- **Confirmación de email:** desactivada en local (`enable_confirmations=false`); en producción (Fase 7) activar y configurar SMTP.
