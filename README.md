@@ -65,6 +65,12 @@ pnpm build:web && pnpm --filter web start # http://localhost:3000
 cd apps/widget-api && SUPABASE_ANON_KEY=<anon> go run ./cmd/server   # http://localhost:8080
 ```
 
+### Todo en Docker (web + widget-api)
+```bash
+export SUPABASE_ANON_KEY=<anon> SUPABASE_SERVICE_ROLE_KEY=<service_role>   # de `supabase status`
+docker compose up -d --build        # web :3000 y widget-api :8080 (Supabase sigue con su CLI)
+```
+
 ## Pruebas
 
 ```bash

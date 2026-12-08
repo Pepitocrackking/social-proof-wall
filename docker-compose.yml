@@ -2,6 +2,29 @@
 # (levanta sus propios contenedores en 54421 API / 54422 DB / 54423 Studio).
 # Este compose cubre los servicios propios del monorepo.
 services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Una sola URL para build (navegador) y servidor: NEXT_PUBLIC_* se incrusta al compilar.
+        # host.docker.internal resuelve tanto desde el contenedor como desde el navegador en Docker Desktop.
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://host.docker.internal:54421}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?define SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_WIDGET_API_URL: ${NEXT_PUBLIC_WIDGET_API_URL:-http://localhost:8080}
+        EMBED_API_URL: ${NEXT_PUBLIC_WIDGET_API_URL:-http://localhost:8080}
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://host.docker.internal:54421}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?define SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?define SUPABASE_SERVICE_ROLE_KEY}
+      NEXT_PUBLIC_WIDGET_API_URL: ${NEXT_PUBLIC_WIDGET_API_URL:-http://localhost:8080}
+    depends_on:
+      widget-api:
+        condition: service_healthy
+    restart: unless-stopped
   widget-api:
     build: ./apps/widget-api
     ports:

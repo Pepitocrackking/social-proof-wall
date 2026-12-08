@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/dist
+.git
+supabase
+docs
+*.png
+apps/widget-api/bin
+.env*

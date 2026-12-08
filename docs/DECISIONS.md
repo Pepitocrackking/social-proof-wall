@@ -89,3 +89,10 @@
 - **Personalizador = widget real:** el panel carga `/embed.js` y usa `SocialProofWall.mount()/update()`, así la vista previa es idéntica a lo que verá el visitante.
 - **Alcance básico elegido:** tema, radio, color, límite, etiqueta, solo destacadas. Fuente/columnas = futuro.
 - **Caché:** los cambios de moderación tardan ≤30 s (widget-api) + `max-age=60` en navegador en reflejarse en los widgets (el muro `/wall/[slug]` es inmediato).
+
+## Fase 7 (2026-12-08) — ronda única de preguntas
+- **Despliegue elegido:** web en **Vercel**, widget-api en **Fly.io**, base de datos en **Supabase cloud** (el usuario ya tiene cuenta). Demo = página `/demo` guiada + README de portafolio con capturas.
+- **/demo:** botón que crea un enlace NUEVO en el space `aurora` (service_role, caduca en 1 día, límite 5 enlaces / 10 min por IP, bucket `demo_link`); credenciales de la cuenta demo visibles en la página (`NEXT_PUBLIC_DEMO_EMAIL/PASSWORD`, defaults del seed). El widget de la página es el `embed.js` real.
+- **Docker:** `apps/web/Dockerfile` (contexto = raíz, `NEXT_OUTPUT=standalone`) y servicio `web` en docker-compose. `NEXT_PUBLIC_*` se incrustan al compilar, así que en compose Supabase local se usa como `host.docker.internal:54421` tanto para navegador como servidor (Docker Desktop).
+- **pnpm 12:** exige aprobar scripts de build; `allowBuilds: esbuild: true` en `pnpm-workspace.yaml` (sin esto falla `pnpm install` en Docker/CI).
+- Capturas de fallo de E2E (`fail-*.png`) ignoradas en git.

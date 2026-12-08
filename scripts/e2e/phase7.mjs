@@ -48,7 +48,7 @@ try {
 
   // Paso 3: aparece en el widget de /demo (caché del widget-api: reintentar)
   let seen = false;
-  for (let i = 0; i < 8 && !seen; i++) {
+  for (let i = 0; i < 16 && !seen; i++) {
     await page.goto(`${WEB}/demo`);
     await page.waitForSelector("[data-spw] >> figure", { timeout: 15000 });
     seen = (await page.locator("[data-spw] >> .grid").innerText()).includes(NAME);
