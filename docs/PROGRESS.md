@@ -2,14 +2,15 @@
 
 > Léelo primero tras cualquier /clear. Actualizado en cada tarea.
 
-**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** fase-2-auth-panel (PR apilado sobre fase-1-db)
-**Fase actual:** 3 — Formulario público `/r/:token` (Fase 2 COMPLETA)
+**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** fase-3-formulario (PR apilado sobre fase-2-auth-panel)
+**Fase actual:** 4 — Moderación (Fase 3 COMPLETA)
 **Tarea actual:** ninguna
 
 ## Siguiente paso (concreto)
-Crear rama `fase-3-formulario` desde `fase-2-auth-panel`. Tareas: 3.1 página `/r/[token]` con branding del space; 3.2 ruta server-side `POST` (Server Action o route handler) que: rate limit por IP (`check_rate_limit('submit_testimonial', ip, 10, '10 minutes')` con service_role), valida token (`get_review_request`), sube avatar (≤2MB) e imágenes (≤3, ≤5MB, jpg/png/webp) a Storage con service_role y llama `submit_testimonial`; 3.3 estados enlace usado/inválido/expirado; 3.4 e2e (11ª petición rechazada, 2º uso falla). Supabase local + `.env.local` (ya creado, gitignored).
+Hacer la ronda de preguntas de la Fase 4 (AskUserQuestion, todas juntas), crear rama `fase-4-moderacion` desde `fase-3-formulario` y empezar 4.1: bandeja de moderación en `apps/web/src/app/dashboard/spaces/[id]/` (o `/dashboard/inbox`) con tabs pending/approved/archived y acciones de un clic (aprobar/archivar/destacar) vía Server Actions con el cliente del usuario (RLS admin+). Después 4.2 tags por categoría, 4.3 importación manual (`source='imported'`, `imported_from`, `verified=false` hasta que el admin la marque). Web: `pnpm build:web && pnpm --filter web start`. E2E previos: `node scripts/e2e/phase2.mjs` y `phase3.mjs`.
 
 ## Último avance
+2026-12-08 — Fase 3 COMPLETA: página `/r/[token]` con branding, `POST /api/r/[token]` (rate limit 10/10min por IP → 429, validación por magic bytes, avatar ≤2MB + ≤3 imágenes ≤5MB, subida con service_role, RPC atómica, limpieza de huérfanos), estados usado/expirado/revocado/inexistente (migración 0003). E2E `scripts/e2e/phase3.mjs` (33 checks).
 2026-12-08 — Fase 2 COMPLETA: Supabase SSR + proxy, login/registro/logout (email+contraseña), onboarding (`create_organization`), CRUD de spaces (con logo), generador/revocación de enlaces. E2E en Chrome: `scripts/e2e/phase2.mjs` (15 checks).
 2026-12-08 — Fase 1 COMPLETA: migración 0002 (rate limit 10/10min por IP en Postgres, expiración 30 días, RPC públicas solo service_role, validación de media), seed demo, tests SQL (31 checks) en `supabase/tests/rls_and_tokens.sql` vía `node scripts/db-test.mjs`.
 2026-12-08 — Fase 0 COMPLETA: monorepo + Next.js + Go + embed-script + docker-compose + Supabase local con migración 0001 aplicada y verificada (RLS, token de un solo uso, aislamiento entre organizaciones).
@@ -20,11 +21,17 @@ Crear rama `fase-3-formulario` desde `fase-2-auth-panel`. Tareas: 3.1 página `/
 | 0 | Fundaciones | COMPLETA |
 | 1 | Base de datos y seguridad | COMPLETA |
 | 2 | Auth + panel base | COMPLETA |
-| 3 | Formulario público `/r/:token` | PENDIENTE |
+| 3 | Formulario público `/r/:token` | COMPLETA |
 | 4 | Moderación | PENDIENTE |
 | 5 | `widget-api` en Go | PENDIENTE |
 | 6 | `embed-script` + Masonry + Personalizador | PENDIENTE |
 | 7 | Demo, deploy y portafolio | PENDIENTE |
+
+## Tareas de la fase 3 (todas hechas)
+- [x] 3.1 Página `/r/[token]` con branding, rating, avatar, imágenes
+- [x] 3.2 Ruta server-side: validación, subida (service_role), RPC atómica
+- [x] 3.3 Rate limit por IP (11ª petición → 429)
+- [x] 3.4 Estados enlace usado / expirado / revocado / inválido
 
 ## Tareas de la fase 2 (todas hechas)
 - [x] 2.1 Cliente Supabase SSR, proxy, login/registro/logout
@@ -51,6 +58,7 @@ Crear rama `fase-3-formulario` desde `fase-2-auth-panel`. Tareas: 3.1 página `/
 - Supabase local: `node_modules/.bin/supabase.cmd start` (Studio http://127.0.0.1:54423)
 - Web: `pnpm dev:web` · build: `pnpm build:web`
 - Go: `cd apps/widget-api && go run ./cmd/server` (`/healthz` en :8080)
+- E2E formulario público: `node scripts/e2e/phase3.mjs` (con la web corriendo en :3000)
 - E2E panel: `pnpm build:web && pnpm --filter web start` y `node scripts/e2e/phase2.mjs`
 - Tests SQL: `node scripts/db-test.mjs` (requiere Supabase local arriba)
 - Embed: `pnpm --filter embed-script build && pnpm --filter embed-script size`
