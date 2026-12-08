@@ -73,3 +73,10 @@
 - **Archivar/volver a pendiente quita `is_featured`;** destacar solo se ofrece en aprobadas.
 - **Muro público `/wall/[slug]`:** lee solo `widget_testimonials` con la anon key (misma fuente que usará el widget-api). Destacadas primero.
 - **E2E:** el miembro de prueba se crea por SQL en `auth.users` (se borra al terminar).
+
+## Fase 5 (2026-12-08)
+- **Solo stdlib de Go** (sin dependencias, sin go.sum): `net/http` con patrones de ruta de 1.22+, genéricos para la caché.
+- **Caché por space** (todas las aprobadas, máx. 200), no por URL: los filtros `tag/limit/featured` se aplican en memoria. TTL 30 s (`CACHE_TTL`); si Supabase cae se sirve lo último bueno hasta 10 min extra. Una moderación tarda en verse ≤30 s en el servicio + `max-age=60` en navegador/CDN (`HTTP_MAX_AGE`).
+- **Space inexistente o sin aprobadas → 200 con lista vacía** (la vista pública no permite distinguirlos); slug con formato inválido → 404. `limit` 1-100 (def. 50); parámetros inválidos → 400.
+- `stats.total`/`average_rating` se calculan sobre todas las aprobadas del space, no sobre el filtro.
+- **docker-compose:** `SUPABASE_ANON_KEY` es obligatoria (se exporta o va en `.env`); `DATABASE_URL` se eliminó. Imagen distroless con `-healthcheck` propio.
