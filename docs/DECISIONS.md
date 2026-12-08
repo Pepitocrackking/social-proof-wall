@@ -59,3 +59,17 @@
 - **Preguntas guía:** se muestran como ayuda sobre un único campo "Tu reseña" (para que sea <30 s); `answers` queda `[]` en v1.
 - **Migración 0003:** `get_review_request_status(token)` (solo service_role) para distinguir used/expired/revoked/not_found en la página.
 - **E2E:** el script de Fase 3 usa IPs falsas distintas por petición (vía `x-forwarded-for`) para no chocar con el rate limit, salvo en la prueba del límite.
+
+## Fases 4-6 (2026-12-08) — ronda única de preguntas
+- **Bandeja:** por space (`/dashboard/spaces/[id]/inbox`), tabs pending/approved/archived.
+- **Tags:** lista libre por space (el admin escribe; se reutilizan); el widget filtra por tag.
+- **widget-api (Go):** lee la vista pública `widget_testimonials` vía PostgREST de Supabase con la anon key (sin credenciales de BD en Go).
+- **Personalizador:** básico — tema claro/oscuro/auto, radio de bordes, color; vista previa en vivo + copiar `<script>`; embed <15 KB.
+- **Git:** ramas apiladas `fase-4-moderacion` → `fase-5-widget-api` → `fase-6-embed`; cada PR apunta a la anterior (decisión por defecto, igual que fases 1-3).
+
+## Fase 4 (2026-12-08)
+- **Server Actions con el cliente del usuario:** toda la moderación usa RLS (`t_write` = admin+). Un `member` ve la bandeja pero no los botones; si forzara la petición, RLS no afecta filas.
+- **Tags:** normalizados en minúsculas, sin duplicados, máx. 10 de 30 caracteres; reforzado por constraint `testimonials_tags_valid` (migración 0004).
+- **Archivar/volver a pendiente quita `is_featured`;** destacar solo se ofrece en aprobadas.
+- **Muro público `/wall/[slug]`:** lee solo `widget_testimonials` con la anon key (misma fuente que usará el widget-api). Destacadas primero.
+- **E2E:** el miembro de prueba se crea por SQL en `auth.users` (se borra al terminar).
