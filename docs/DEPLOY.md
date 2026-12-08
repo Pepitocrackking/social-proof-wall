@@ -1,5 +1,8 @@
 # Despliegue
 
+> **Desplegado el 2026-12-08:** web https://social-proof-wall.vercel.app (Vercel, proyecto `social-proof-wall`, Root Directory `apps/web`) · API https://social-proof-wall-api.fly.dev (Fly.io, región `dfw`, 1 máquina, auto-stop) · Supabase cloud proyecto `social-proof-wall` (`uzswvimqbbmhflvccmkf`, us-east-2). Verificado con `WEB=... node scripts/e2e/prod-smoke.mjs`.
+> Notas: Fly ya no admite la región `mia` (se usa `dfw`); en Vercel `NEXT_PUBLIC_SUPABASE_ANON_KEY` debe crearse con `--type config`; el seed de la nube omite el enlace fijo `demo-token-vigente-0001`; Auth con "Confirm email" activo y SMTP integrado de Supabase (limitado: para registros reales configura SMTP propio).
+
 Tres piezas, en este orden (cada una necesita la URL de la anterior):
 
 1. **Supabase (nube)** → URL + claves

@@ -28,7 +28,11 @@ Micro-SaaS de **reseñas verificadas**: un negocio envía un enlace por compra, 
 |---|---|
 | ![Personalizador](docs/img/personalizador.png) | ![Muro](docs/img/muro.png) |
 
-## Pruébalo (demo)
+## Pruébalo (demo en vivo)
+
+- Web: https://social-proof-wall.vercel.app (Vercel) · demo: https://social-proof-wall.vercel.app/demo
+- API del widget: https://social-proof-wall-api.fly.dev/v1/widgets/aurora (Fly.io, Go)
+- Datos: Supabase cloud
 
 Abre `/demo`: genera un enlace de un solo uso, envía una reseña, apruébala en el panel con la cuenta de demo y mira cómo aparece en el widget.
 

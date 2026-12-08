@@ -96,3 +96,4 @@
 - **Docker:** `apps/web/Dockerfile` (contexto = raíz, `NEXT_OUTPUT=standalone`) y servicio `web` en docker-compose. `NEXT_PUBLIC_*` se incrustan al compilar, así que en compose Supabase local se usa como `host.docker.internal:54421` tanto para navegador como servidor (Docker Desktop).
 - **pnpm 12:** exige aprobar scripts de build; `allowBuilds: esbuild: true` en `pnpm-workspace.yaml` (sin esto falla `pnpm install` en Docker/CI).
 - Capturas de fallo de E2E (`fail-*.png`) ignoradas en git.
+- **Despliegue real (2026-12-08):** el único proyecto Supabase existente era `erp-web-bridge-pruebas` (otro sistema); por decisión del usuario se creó uno nuevo `social-proof-wall` (us-east-2). Fly `dfw` (mia deprecada), 1 máquina. Vercel desplegado por CLI (el repo no se conectó a Git: "vercel git connect" necesita permisos del usuario en la app de Vercel).
