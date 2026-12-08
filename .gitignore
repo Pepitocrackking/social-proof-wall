@@ -14,3 +14,4 @@ apps/widget-api/bin/
 .claude/settings.local.json
 apps/web/public/embed.js
 fail.png
+fail-*.png
