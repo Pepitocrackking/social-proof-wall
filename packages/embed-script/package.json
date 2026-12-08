@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --minify --format=iife --target=es2019 --outfile=dist/embed.js",
+    "build": "esbuild src/index.ts --bundle --minify --format=iife --target=es2019 --define:__API_URL__=\\\"${EMBED_API_URL:-http://localhost:8080}\\\" --outfile=dist/embed.js && node scripts/publish.mjs",
+    "test": "node --test src/*.test.ts",
     "typecheck": "tsc --noEmit",
     "size": "node -e \"const s=require('fs').statSync('dist/embed.js').size;console.log((s/1024).toFixed(2)+' KB');if(s>15*1024){process.exit(1)}\""
   },

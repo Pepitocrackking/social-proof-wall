@@ -4,7 +4,7 @@
   "packageManager": "pnpm@12.14.0",
   "scripts": {
     "dev:web": "pnpm --filter web dev",
-    "build:web": "pnpm --filter web build",
+    "build:web": "pnpm build:embed && pnpm --filter web build",
     "build:embed": "pnpm --filter embed-script build",
     "db:start": "supabase start",
     "db:stop": "supabase stop",

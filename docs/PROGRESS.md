@@ -2,16 +2,17 @@
 
 > Léelo primero tras cualquier /clear. Actualizado en cada tarea.
 
-**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** fase-5-widget-api (PR apilado sobre fase-4-moderacion)
-**Fase actual:** 6 — embed-script + Masonry + Personalizador (Fases 4 y 5 COMPLETAS; el usuario pidió fases 4, 5 y 6 seguidas)
+**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** fase-6-embed (PR apilado sobre fase-5-widget-api)
+**Fase actual:** 7 — Demo, deploy y portafolio (Fases 4, 5 y 6 COMPLETAS)
 **Tarea actual:** ninguna
 
 ## Siguiente paso (concreto)
-Crear rama `fase-6-embed` desde `fase-5-widget-api`. 6.1: `packages/embed-script` (TS vanilla, <15 KB min) lee `data-space`, `data-theme` (light|dark|auto), `data-radius`, `data-color`, `data-api` del `<script>`, hace `fetch` a `GET {api}/v1/widgets/{slug}` y pinta un muro Masonry dentro de Shadow DOM. 6.2: personalizador en `apps/web` (`/dashboard/spaces/[id]/widget`) con vista previa en vivo + copiar `<script>`. 6.3: página HTML externa de prueba + E2E en Chrome. widget-api: `cd apps/widget-api && SUPABASE_ANON_KEY=... go run ./cmd/server` (:8080).
+Hacer la ronda de preguntas de la Fase 7 (AskUserQuestion, todas juntas: dónde desplegar web / widget-api / Supabase cloud, dominio, si hay cuenta en Vercel/Fly/Railway/Render, tipo de demo pública). Crear rama `fase-7-demo-deploy` desde `fase-6-embed`. Pendientes técnicos ya anotados: confirmar email + SMTP en producción, `x-forwarded-for` detrás de proxy, `EMBED_API_URL` en el build del embed (`pnpm build:embed`), `CORS_ORIGINS` y `NEXT_PUBLIC_*` en producción, README de portafolio con capturas.
 
 ## Último avance
+2026-12-08 — Fase 6 COMPLETA: `packages/embed-script` (TS vanilla, 6,1 KB / 2,9 KB gzip) con Shadow DOM, Masonry por columnas CSS, tema claro/oscuro/auto (reacciona al sistema), radio, color, límite, tag, featured, `data-target` y API `SocialProofWall.mount()`; contenido pintado solo con `textContent` y URLs http(s). Personalizador en `/dashboard/spaces/[id]/widget` con vista previa en vivo (monta el widget real) y botón Copiar código. E2E `scripts/e2e/phase6.mjs` (32 checks, web externa en otro origen, XSS, errores) + `node --test` (5 tests).
 2026-12-08 — Fase 5 COMPLETA: `apps/widget-api` (Go, solo stdlib): `GET /v1/widgets/{slug}?tag=&limit=&featured=` leyendo `widget_testimonials` vía PostgREST (anon key), caché en memoria (TTL 30 s, colapso de cargas, stale-if-error, máx. 1000 entradas), ETag/304, `Cache-Control`, CORS configurable. ~2 ms con caché (curl), 0,25 ms/op en benchmark. Tests con `-race`, Dockerfile (21 MB, healthcheck) y docker-compose verificado (`healthy`).
-2026-12-08 — Fase 4 COMPLETA: bandeja `/dashboard/spaces/[id]/inbox` (pending/approved/archived, aprobar/archivar/destacar/etiquetar/eliminar), importación manual (`imported`, `verified=false` hasta que el admin la marque), muro público `/wall/[slug]` (lee `widget_testimonials`, filtro `?tag=`), migración 0004 (validación de tags y coherencia de importadas). Tests: `node scripts/db-test.mjs supabase/tests/moderation.sql` y E2E `scripts/e2e/phase4.mjs` (22 checks).
+2026-12-08 — Fase 4 COMPLETA: bandeja `/dashboard/spaces/[id]/inbox` (pending/approved/archived, aprobar/archivar/destacar/etiquetar/eliminar), importación manual (`imported`, `verified=false` hasta que el admin la marque), muro público `/wall/[slug]` (lee `widget_testimonials`, filtro `?tag=`), migración 0004 (validación de tags y coherencia de importadas). Tests: `node scripts/db-test.mjs supabase/tests/moderation.sql` y E2E `scripts/e2e/phase4.mjs` (21 checks).
 2026-12-08 — Fase 3 COMPLETA: página `/r/[token]` con branding, `POST /api/r/[token]` (rate limit 10/10min por IP → 429, validación por magic bytes, avatar ≤2MB + ≤3 imágenes ≤5MB, subida con service_role, RPC atómica, limpieza de huérfanos), estados usado/expirado/revocado/inexistente (migración 0003). E2E `scripts/e2e/phase3.mjs` (33 checks).
 2026-12-08 — Fase 2 COMPLETA: Supabase SSR + proxy, login/registro/logout (email+contraseña), onboarding (`create_organization`), CRUD de spaces (con logo), generador/revocación de enlaces. E2E en Chrome: `scripts/e2e/phase2.mjs` (15 checks).
 2026-12-08 — Fase 1 COMPLETA: migración 0002 (rate limit 10/10min por IP en Postgres, expiración 30 días, RPC públicas solo service_role, validación de media), seed demo, tests SQL (31 checks) en `supabase/tests/rls_and_tokens.sql` vía `node scripts/db-test.mjs`.
@@ -26,8 +27,13 @@ Crear rama `fase-6-embed` desde `fase-5-widget-api`. 6.1: `packages/embed-script
 | 3 | Formulario público `/r/:token` | COMPLETA |
 | 4 | Moderación | COMPLETA |
 | 5 | `widget-api` en Go | COMPLETA |
-| 6 | `embed-script` + Masonry + Personalizador | PENDIENTE |
+| 6 | `embed-script` + Masonry + Personalizador | COMPLETA |
 | 7 | Demo, deploy y portafolio | PENDIENTE |
+
+## Tareas de la fase 6 (todas hechas)
+- [x] 6.1 embed-script: Shadow DOM, Masonry, tema claro/oscuro/auto, radio, color, filtros (<15 KB)
+- [x] 6.2 Personalizador en vivo en el panel + copiar código
+- [x] 6.3 E2E en Chrome con web externa de otro origen
 
 ## Tareas de la fase 5 (todas hechas)
 - [x] 5.1 Endpoint `/v1/widgets/{slug}` con caché, ETag, CORS, filtros tag/limit/featured
@@ -74,7 +80,9 @@ Crear rama `fase-6-embed` desde `fase-5-widget-api`. 6.1: `packages/embed-script
 - E2E formulario público: `node scripts/e2e/phase3.mjs` (con la web corriendo en :3000)
 - E2E panel: `pnpm build:web && pnpm --filter web start` y `node scripts/e2e/phase2.mjs`
 - Tests SQL: `node scripts/db-test.mjs` (requiere Supabase local arriba)
-- Embed: `pnpm --filter embed-script build && pnpm --filter embed-script size`
+- Embed: `pnpm build:embed` (build + copia a `apps/web/public/embed.js`; `EMBED_API_URL=https://api... ` fija la API por defecto) · `pnpm --filter embed-script size|test|typecheck`
+- E2E widget (requiere web :3000 + widget-api :8080): `node scripts/e2e/phase6.mjs`
+- Regresión completa: phase2/3/4/6 E2E + `node scripts/db-test.mjs` (+ `supabase/tests/moderation.sql`) + `go test -race ./...` + `pnpm --filter embed-script test`
 
 ## Bloqueos / pendientes del usuario
 Ninguno.
