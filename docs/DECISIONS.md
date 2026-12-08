@@ -27,3 +27,18 @@
 - **Prueba de humo SQL** guardada en `supabase/tests/smoke_multitenant.sql`. Ejecutar: `docker cp supabase/tests/smoke_multitenant.sql supabase_db_social-proof-wall:/tmp/smoke.sql && docker exec supabase_db_social-proof-wall psql -U postgres -d postgres -f /tmp/smoke.sql`. Nota: `anon` SÍ tiene SELECT por defecto en Supabase; el RLS lo deja en 0 filas (no da error de permisos).
 - En esta máquina `pnpm exec supabase` re-instala; usar `node_modules/.bin/supabase.cmd` o los scripts de package.json.
 - `create-next-app` crea `.git`, `pnpm-workspace.yaml` y lockfile propios dentro de `apps/web`: se eliminaron; `next.config.ts` fija `turbopack.root` a la raíz del monorepo.
+
+## Fases 1-3 (2026-12-08) — ronda única de preguntas
+- **Rate limit:** 10 envíos / 10 min por IP; contador en tabla Postgres `rate_limits` (sin Redis). La 11ª petición se rechaza.
+- **Expiración de enlaces:** 30 días por defecto, configurable por enlace (o sin expiración) desde el panel.
+- **Auth:** Supabase Auth con email + contraseña.
+- **Subidas:** avatar ≤ 2 MB, imágenes ≤ 5 MB c/u (máx. 3), jpg/png/webp.
+- **Seed de demo:** 1 organización + 1 space + 6 reseñas aprobadas.
+- **Roles:** se mantienen owner/admin/member.
+- **Git (3 fases seguidas):** ramas apiladas `fase-1-db` → `fase-2-auth-panel` → `fase-3-formulario`; cada PR apunta a la rama anterior (la primera a main) para que el usuario mergee en orden.
+
+## Fase 1 (2026-12-08)
+- `get_review_request`, `submit_testimonial` y `check_rate_limit` son **solo `service_role`**: la anon key ya no puede saltarse el rate limit ni la validación de archivos de la ruta Next.js. La ruta pública debe usar `SUPABASE_SERVICE_ROLE_KEY` (solo servidor).
+- Rate limit: ventana deslizante con `pg_advisory_xact_lock`; los intentos rechazados no se registran. `check_rate_limit(bucket, key, limit, window)` devuelve `(allowed, remaining, retry_after_seconds)`.
+- `submit_testimonial` en v1 solo acepta `image` (máx. 3); `video` se rechaza con SQLSTATE 22023.
+- Errores para la ruta server-side: `P0001 invalid_or_used_token`, `22023 too_many_media | invalid_media | invalid_answers`, `23514` (check: rating/longitudes).
