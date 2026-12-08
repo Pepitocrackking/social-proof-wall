@@ -50,3 +50,12 @@
 - **Acceso a space ajeno:** `notFound()` dentro de Suspense devuelve HTTP 200 con la UI de 404 (streaming); los datos no se filtran (RLS). 
 - **Aviso conocido:** en logs de `next start` aparece "unstable Date.now() while prerendering" originado en `_emitInitialSession` de supabase-js (promesa desacoplada); no afecta al render ni a la funcionalidad.
 - **Confirmación de email:** desactivada en local (`enable_confirmations=false`); en producción (Fase 7) activar y configurar SMTP.
+
+## Fase 3 (2026-12-08)
+- **Ruta de envío = Route Handler** `POST /api/r/[token]` (multipart), no Server Action: permite códigos HTTP (429 + `Retry-After`, 410, 404, 413) y no depende del límite de body de las actions. Orden: rate limit → forma del token → campos → estado del enlace → validar archivos → subir → RPC atómica (limpia lo subido si falla).
+- **Rate limit cuenta todos los intentos** de la IP (incluidos los inválidos): 10 / 10 min → 429.
+- **IP del cliente:** primer valor de `x-forwarded-for` (o `x-real-ip`); sin cabeceras → bucket compartido `unknown`. **En producción la app debe estar detrás de un proxy/CDN que sobrescriba `x-forwarded-for`** (Vercel, Cloudflare, nginx) o la cabecera sería falsificable. Revisar en Fase 7.
+- **Archivos:** se valida el tipo real por magic bytes (jpg/png/webp), no `file.type`. Rutas `avatars/submissions/<uuid>.ext` y `evidence/submissions/<uuid>.ext`.
+- **Preguntas guía:** se muestran como ayuda sobre un único campo "Tu reseña" (para que sea <30 s); `answers` queda `[]` en v1.
+- **Migración 0003:** `get_review_request_status(token)` (solo service_role) para distinguir used/expired/revoked/not_found en la página.
+- **E2E:** el script de Fase 3 usa IPs falsas distintas por petición (vía `x-forwarded-for`) para no chocar con el rate limit, salvo en la prueba del límite.
