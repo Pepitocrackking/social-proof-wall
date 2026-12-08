@@ -1,0 +1,14 @@
+﻿node_modules/
+.next/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+supabase/.branches/
+supabase/.temp/
+apps/widget-api/bin/
+*.exe
+
+.claude/settings.local.json

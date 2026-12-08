@@ -1,0 +1,15 @@
+{
+  "name": "embed-script",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --minify --format=iife --target=es2019 --outfile=dist/embed.js",
+    "typecheck": "tsc --noEmit",
+    "size": "node -e \"const s=require('fs').statSync('dist/embed.js').size;console.log((s/1024).toFixed(2)+' KB');if(s>15*1024){process.exit(1)}\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  }
+}
