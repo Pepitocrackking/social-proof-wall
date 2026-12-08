@@ -2,12 +2,12 @@
 
 > Léelo primero tras cualquier /clear. Actualizado en cada tarea.
 
-**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** fase-7-demo-deploy (PR #7 apilado sobre fase-6-embed)
+**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** main (PRs #1-#7 mergeados)
 **Fase actual:** 7 — COMPLETA (todas las fases 0-7 completas)
 **Tarea actual:** ninguna
 
 ## Siguiente paso (concreto)
-Proyecto terminado. Pendiente del usuario: mergear los PRs #1 → #7 en orden, revocar el token de Supabase usado para el despliegue, y (opcional) configurar SMTP propio, dominio propio y las fases futuras (carrusel, badge, video, invitaciones).
+Proyecto terminado y mergeado en main. Pendiente del usuario: revocar el token de Supabase usado para el despliegue, y (opcional) configurar SMTP propio, dominio propio y las fases futuras (carrusel, badge, video, invitaciones).
 
 ## Último avance
 2026-12-08 — Fase 7 COMPLETA: desplegado en producción. Web https://social-proof-wall.vercel.app (Vercel), widget-api https://social-proof-wall-api.fly.dev (Fly.io dfw), Supabase cloud `uzswvimqbbmhflvccmkf` (migraciones 0001-0004 + seed sin token fijo, Auth site_url configurado). `scripts/e2e/prod-smoke.mjs` pasa 7/7 sobre la URL pública (enviar → aprobar → widget → muro).
