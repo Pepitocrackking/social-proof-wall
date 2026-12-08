@@ -2,14 +2,16 @@
 
 > Léelo primero tras cualquier /clear. Actualizado en cada tarea.
 
-**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** fase-6-embed (PR apilado sobre fase-5-widget-api)
-**Fase actual:** 7 — Demo, deploy y portafolio (Fases 4, 5 y 6 COMPLETAS)
+**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** fase-7-demo-deploy (PR #7 apilado sobre fase-6-embed)
+**Fase actual:** 7 — COMPLETA (todas las fases 0-7 completas)
 **Tarea actual:** ninguna
 
 ## Siguiente paso (concreto)
-Hacer la ronda de preguntas de la Fase 7 (AskUserQuestion, todas juntas: dónde desplegar web / widget-api / Supabase cloud, dominio, si hay cuenta en Vercel/Fly/Railway/Render, tipo de demo pública). Crear rama `fase-7-demo-deploy` desde `fase-6-embed`. Pendientes técnicos ya anotados: confirmar email + SMTP en producción, `x-forwarded-for` detrás de proxy, `EMBED_API_URL` en el build del embed (`pnpm build:embed`), `CORS_ORIGINS` y `NEXT_PUBLIC_*` en producción, README de portafolio con capturas.
+Proyecto terminado. Pendiente del usuario: mergear los PRs #1 → #7 en orden, revocar el token de Supabase usado para el despliegue, y (opcional) configurar SMTP propio, dominio propio y las fases futuras (carrusel, badge, video, invitaciones).
 
 ## Último avance
+2026-12-08 — Fase 7 COMPLETA: desplegado en producción. Web https://social-proof-wall.vercel.app (Vercel), widget-api https://social-proof-wall-api.fly.dev (Fly.io dfw), Supabase cloud `uzswvimqbbmhflvccmkf` (migraciones 0001-0004 + seed sin token fijo, Auth site_url configurado). `scripts/e2e/prod-smoke.mjs` pasa 7/7 sobre la URL pública (enviar → aprobar → widget → muro).
+2026-12-08 — Fase 7 (parcial): `/demo` guiada (enlace nuevo de un solo uso, panel, widget real) con E2E `scripts/e2e/phase7.mjs` (11 checks, también contra el stack Docker), README de portafolio con 6 capturas (`docs/img`), `docs/DEPLOY.md`, `fly.toml`, `apps/web/vercel.json`, Dockerfile de la web + servicio `web` en docker-compose (verificado: wall, login, aprobar, widget). Falta solo el despliegue real (credenciales).
 2026-12-08 — Fase 6 COMPLETA: `packages/embed-script` (TS vanilla, 6,1 KB / 2,9 KB gzip) con Shadow DOM, Masonry por columnas CSS, tema claro/oscuro/auto (reacciona al sistema), radio, color, límite, tag, featured, `data-target` y API `SocialProofWall.mount()`; contenido pintado solo con `textContent` y URLs http(s). Personalizador en `/dashboard/spaces/[id]/widget` con vista previa en vivo (monta el widget real) y botón Copiar código. E2E `scripts/e2e/phase6.mjs` (32 checks, web externa en otro origen, XSS, errores) + `node --test` (5 tests).
 2026-12-08 — Fase 5 COMPLETA: `apps/widget-api` (Go, solo stdlib): `GET /v1/widgets/{slug}?tag=&limit=&featured=` leyendo `widget_testimonials` vía PostgREST (anon key), caché en memoria (TTL 30 s, colapso de cargas, stale-if-error, máx. 1000 entradas), ETag/304, `Cache-Control`, CORS configurable. ~2 ms con caché (curl), 0,25 ms/op en benchmark. Tests con `-race`, Dockerfile (21 MB, healthcheck) y docker-compose verificado (`healthy`).
 2026-12-08 — Fase 4 COMPLETA: bandeja `/dashboard/spaces/[id]/inbox` (pending/approved/archived, aprobar/archivar/destacar/etiquetar/eliminar), importación manual (`imported`, `verified=false` hasta que el admin la marque), muro público `/wall/[slug]` (lee `widget_testimonials`, filtro `?tag=`), migración 0004 (validación de tags y coherencia de importadas). Tests: `node scripts/db-test.mjs supabase/tests/moderation.sql` y E2E `scripts/e2e/phase4.mjs` (21 checks).
@@ -28,7 +30,13 @@ Hacer la ronda de preguntas de la Fase 7 (AskUserQuestion, todas juntas: dónde 
 | 4 | Moderación | COMPLETA |
 | 5 | `widget-api` en Go | COMPLETA |
 | 6 | `embed-script` + Masonry + Personalizador | COMPLETA |
-| 7 | Demo, deploy y portafolio | PENDIENTE |
+| 7 | Demo, deploy y portafolio | COMPLETA |
+
+## Tareas de la fase 7
+- [x] 7.1 Página `/demo` guiada + E2E
+- [x] 7.2 README de portafolio + capturas + DEPLOY.md + fly.toml + vercel.json
+- [x] 7.3 Dockerfile de la web + docker-compose completo
+- [x] 7.4 Despliegue real (Supabase cloud, Fly.io, Vercel) y E2E sobre la URL pública
 
 ## Tareas de la fase 6 (todas hechas)
 - [x] 6.1 embed-script: Shadow DOM, Masonry, tema claro/oscuro/auto, radio, color, filtros (<15 KB)
@@ -81,6 +89,8 @@ Hacer la ronda de preguntas de la Fase 7 (AskUserQuestion, todas juntas: dónde 
 - E2E panel: `pnpm build:web && pnpm --filter web start` y `node scripts/e2e/phase2.mjs`
 - Tests SQL: `node scripts/db-test.mjs` (requiere Supabase local arriba)
 - Embed: `pnpm build:embed` (build + copia a `apps/web/public/embed.js`; `EMBED_API_URL=https://api... ` fija la API por defecto) · `pnpm --filter embed-script size|test|typecheck`
+- Stack completo en Docker: `SUPABASE_ANON_KEY=... SUPABASE_SERVICE_ROLE_KEY=... docker compose up -d --build` · E2E demo: `node scripts/e2e/phase7.mjs`
+- Producción: `WEB=https://social-proof-wall.vercel.app node scripts/e2e/prod-smoke.mjs` · redeploy web: `vercel deploy --prod` (raíz) · API: `cd apps/widget-api && flyctl deploy --ha=false`
 - E2E widget (requiere web :3000 + widget-api :8080): `node scripts/e2e/phase6.mjs`
 - Regresión completa: phase2/3/4/6 E2E + `node scripts/db-test.mjs` (+ `supabase/tests/moderation.sql`) + `go test -race ./...` + `pnpm --filter embed-script test`
 

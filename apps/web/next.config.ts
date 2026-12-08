@@ -2,6 +2,10 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Solo para la imagen Docker (NEXT_OUTPUT=standalone); Vercel usa su propio empaquetado.
+  ...(process.env.NEXT_OUTPUT === "standalone"
+    ? { output: "standalone" as const, outputFileTracingRoot: path.join(__dirname, "..", "..") }
+    : {}),
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
