@@ -1,5 +1,5 @@
 # Supabase (Postgres, Auth, Storage) corre con el CLI: `pnpm db:start`
-# (levanta sus propios contenedores en 54321 API / 54322 DB / 54323 Studio).
+# (levanta sus propios contenedores en 54421 API / 54422 DB / 54423 Studio).
 # Este compose cubre los servicios propios del monorepo.
 services:
   widget-api:
@@ -9,5 +9,5 @@ services:
     environment:
       PORT: "8080"
       # Desde un contenedor, el Postgres de Supabase local se alcanza vía host.docker.internal
-      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
+      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54422/postgres
     restart: unless-stopped

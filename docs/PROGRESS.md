@@ -2,20 +2,26 @@
 
 > Léelo primero tras cualquier /clear. Actualizado en cada tarea.
 
-**Repo:** (se crea en 0.7) · **Rama:** main
-**Fase actual:** 0 — Fundaciones
-**Tarea actual:** 0.2 — `apps/web` (Next.js) · estado: EN CURSO
+**Repo:** https://github.com/Pepitocrackking/social-proof-wall · **Rama:** main
+**Fase actual:** 1 — Base de datos y seguridad (NO iniciada; falta ronda de preguntas)
+**Tarea actual:** ninguna
 
 ## Siguiente paso (concreto)
-En `d:\proyecto social\social-proof-wall`: ejecutar `pnpm dlx create-next-app@latest apps/web --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-pnpm --skip-install --yes`, luego `pnpm install`, `pnpm build:web`. Después 0.3 (Go), 0.4 (embed-script), 0.5 (docker-compose), 0.6 (`pnpm exec supabase start` + `db reset`), 0.7 (git + gh repo create).
+Al recibir "continúa": crear rama `fase-1-db`, hacer la ronda única de preguntas de la Fase 1 (ver abajo), y ejecutar. Supabase local debe estar arriba: `node_modules/.bin/supabase.cmd start` (puertos 54421/54422/54423). Base: `supabase/tests/smoke_multitenant.sql` ya valida RLS + token de un solo uso.
+
+### Preguntas a hacer al abrir la Fase 1
+1. Rate limit por IP: ¿límite concreto (ej. 5 envíos / 10 min por IP) y dónde vive el contador? (tabla Postgres `rate_limits` — recomendado, sin infra extra — vs. Redis/Upstash).
+2. ¿Expiración por defecto de los enlaces (ej. 30 días, sin expiración, configurable por enlace)?
+3. ¿Seed de demo con datos de ejemplo (organización + space + 6 reseñas) para el portafolio?
+4. ¿Mantener `memberships` solo con roles owner/admin/member o simplificar?
 
 ## Último avance
-2026-12-08 — Hecho 0.1: package.json raíz, pnpm-workspace.yaml, .gitignore, .env.example, `supabase init` (config.toml), migración `0001_multitenant_schema.sql` escrita (SIN aplicar/probar). Permisos totales y skill `fases` instalados.
+2026-12-08 — Fase 0 COMPLETA: monorepo + Next.js + Go + embed-script + docker-compose + Supabase local con migración 0001 aplicada y verificada (RLS, token de un solo uso, aislamiento entre organizaciones).
 
 ## Fases
 | # | Fase | Estado |
 |---|------|--------|
-| 0 | Fundaciones | EN CURSO |
+| 0 | Fundaciones | COMPLETA |
 | 1 | Base de datos y seguridad | PENDIENTE |
 | 2 | Auth + panel base | PENDIENTE |
 | 3 | Formulario público `/r/:token` | PENDIENTE |
@@ -24,20 +30,21 @@ En `d:\proyecto social\social-proof-wall`: ejecutar `pnpm dlx create-next-app@la
 | 6 | `embed-script` + Masonry + Personalizador | PENDIENTE |
 | 7 | Demo, deploy y portafolio | PENDIENTE |
 
-## Tareas de la fase actual
+## Tareas de la fase 0 (todas hechas)
 - [x] 0.1 Monorepo raíz + supabase init
-- [ ] 0.2 `apps/web` Next.js compila
-- [ ] 0.3 `apps/widget-api` Go compila
-- [ ] 0.4 `packages/embed-script` build
-- [ ] 0.5 `docker-compose.yml`
-- [ ] 0.6 Supabase local + migración 0001 aplicada
-- [ ] 0.7 git init + repo GitHub + push
+- [x] 0.2 `apps/web` Next.js compila y lint ok
+- [x] 0.3 `apps/widget-api` Go compila (`/healthz`)
+- [x] 0.4 `packages/embed-script` build (0.21 KB)
+- [x] 0.5 `docker-compose.yml` válido
+- [x] 0.6 Supabase local + migración 0001 aplicada y probada
+- [x] 0.7 git + repo GitHub público + push
 
 ## Cómo correr el proyecto
 - Instalar: `pnpm install`
-- Supabase local: `pnpm exec supabase start` / `pnpm db:reset`
-- Web: `pnpm dev:web`
-- (Go y embed se completan en 0.3 / 0.4)
+- Supabase local: `node_modules/.bin/supabase.cmd start` (Studio http://127.0.0.1:54423)
+- Web: `pnpm dev:web` · build: `pnpm build:web`
+- Go: `cd apps/widget-api && go run ./cmd/server` (`/healthz` en :8080)
+- Embed: `pnpm --filter embed-script build && pnpm --filter embed-script size`
 
 ## Bloqueos / pendientes del usuario
-Ninguno. Preguntas de Fase 0 ya respondidas (ver DECISIONS.md).
+Ninguno.

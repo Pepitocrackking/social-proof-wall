@@ -21,3 +21,9 @@
 - **Frontend:** Next.js App Router + TS + Tailwind + pnpm (decisión del agente, alineada con el manual).
 - **Permisos:** el usuario autorizó acceso total (terminales, Docker, gh, instalaciones). Configurado en `.claude/settings.local.json`.
 - **Skill de proceso:** `fases` (en `.claude/skills/fases/SKILL.md`), progreso en `docs/PROGRESS.md`.
+
+## Fase 0 (2026-12-08)
+- **Puertos de Supabase local desplazados +100** (API 54421, DB 54422, Studio 54423, Inbucket 54424...): en la máquina del usuario ya corre otro stack Supabase (`erp-web-bridge`) en 54321/54322. No se toca ese proyecto.
+- **Prueba de humo SQL** guardada en `supabase/tests/smoke_multitenant.sql`. Ejecutar: `docker cp supabase/tests/smoke_multitenant.sql supabase_db_social-proof-wall:/tmp/ && docker exec supabase_db_social-proof-wall psql -U postgres -d postgres -f /tmp/smoke.sql`. Nota: `anon` SÍ tiene SELECT por defecto en Supabase; el RLS lo deja en 0 filas (no da error de permisos).
+- En esta máquina `pnpm exec supabase` re-instala; usar `node_modules/.bin/supabase.cmd` o los scripts de package.json.
+- `create-next-app` crea `.git`, `pnpm-workspace.yaml` y lockfile propios dentro de `apps/web`: se eliminaron; `next.config.ts` fija `turbopack.root` a la raíz del monorepo.
