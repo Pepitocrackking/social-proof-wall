@@ -43,6 +43,9 @@ export default async function SpacePage({ params }: PageProps<"/dashboard/spaces
       <Link href={`/dashboard/spaces/${space.id}/inbox`} className="flex items-center justify-between rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm font-medium text-violet-800 hover:bg-violet-100 dark:border-violet-900 dark:bg-violet-950 dark:text-violet-200">
         <span>Moderar reseñas (aprobar, archivar, destacar, etiquetar, importar)</span><span>→</span>
       </Link>
+      <Link href={`/dashboard/spaces/${space.id}/widget`} className="flex items-center justify-between rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm font-medium text-violet-800 hover:bg-violet-100 dark:border-violet-900 dark:bg-violet-950 dark:text-violet-200">
+        <span>Widget embebible: personalizar y copiar el código</span><span>→</span>
+      </Link>
 
       <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
         <h2 className="text-lg font-semibold">Generar enlace de reseña</h2>

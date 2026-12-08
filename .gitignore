@@ -12,3 +12,5 @@ apps/widget-api/bin/
 *.exe
 
 .claude/settings.local.json
+apps/web/public/embed.js
+fail.png

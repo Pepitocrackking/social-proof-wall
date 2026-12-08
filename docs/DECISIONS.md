@@ -80,3 +80,12 @@
 - **Space inexistente o sin aprobadas → 200 con lista vacía** (la vista pública no permite distinguirlos); slug con formato inválido → 404. `limit` 1-100 (def. 50); parámetros inválidos → 400.
 - `stats.total`/`average_rating` se calculan sobre todas las aprobadas del space, no sobre el filtro.
 - **docker-compose:** `SUPABASE_ANON_KEY` es obligatoria (se exporta o va en `.env`); `DATABASE_URL` se eliminó. Imagen distroless con `-healthcheck` propio.
+
+## Fase 6 (2026-12-08)
+- **Shadow DOM abierto + CSS propio:** el widget no hereda ni contamina estilos de la web anfitriona. Masonry con `column-width: 260px` (sin JS de layout; el orden fluye por columnas).
+- **Seguridad del embed:** todo el contenido de usuario se inserta con `textContent`/atributos DOM, nunca `innerHTML`; avatar y evidencias solo si la URL es `http(s)` (descarta `javascript:`/`data:`). `data-api` solo acepta `http(s)`.
+- **API por defecto del embed:** se fija en build con `EMBED_API_URL` (def. `http://localhost:8080`). El snippet del personalizador siempre incluye `data-api` explícito.
+- **`embed.js` se sirve desde Next** (`apps/web/public/embed.js`, ignorado en git, generado por `pnpm build:embed`; `build:web` lo ejecuta antes). ESLint ignora ese archivo.
+- **Personalizador = widget real:** el panel carga `/embed.js` y usa `SocialProofWall.mount()/update()`, así la vista previa es idéntica a lo que verá el visitante.
+- **Alcance básico elegido:** tema, radio, color, límite, etiqueta, solo destacadas. Fuente/columnas = futuro.
+- **Caché:** los cambios de moderación tardan ≤30 s (widget-api) + `max-age=60` en navegador en reflejarse en los widgets (el muro `/wall/[slug]` es inmediato).
