@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SpaceForm } from "@/components/space-form";
 import { LinkForm } from "@/components/link-form";
 import { CopyButton } from "@/components/copy-button";
+import { ActionButtonForm, PendingButton } from "@/components/action-button";
 import { revokeReviewRequest, updateSpace } from "../../space-actions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -40,14 +41,14 @@ export default async function SpacePage({ params }: PageProps<"/dashboard/spaces
         <p className="text-sm text-zinc-500">/{space.slug}</p>
       </div>
 
-      <Link href={`/dashboard/spaces/${space.id}/inbox`} className="flex items-center justify-between rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm font-medium text-violet-800 hover:bg-violet-100 dark:border-violet-900 dark:bg-violet-950 dark:text-violet-200">
+      <Link href={`/dashboard/spaces/${space.id}/inbox`} className="btn-soft flex items-center justify-between rounded-2xl p-4 text-sm font-medium">
         <span>Moderar reseñas (aprobar, archivar, destacar, etiquetar, importar)</span><span>→</span>
       </Link>
-      <Link href={`/dashboard/spaces/${space.id}/widget`} className="flex items-center justify-between rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm font-medium text-violet-800 hover:bg-violet-100 dark:border-violet-900 dark:bg-violet-950 dark:text-violet-200">
+      <Link href={`/dashboard/spaces/${space.id}/widget`} className="btn-soft flex items-center justify-between rounded-2xl p-4 text-sm font-medium">
         <span>Widget embebible: personalizar y copiar el código</span><span>→</span>
       </Link>
 
-      <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="space-y-4 rounded-2xl card p-6">
         <h2 className="text-lg font-semibold">Generar enlace de reseña</h2>
         <p className="text-sm text-zinc-500">Un enlace = una compra = una reseña. Tras enviarse, el enlace queda usado.</p>
         <LinkForm spaceId={space.id} />
@@ -58,7 +59,7 @@ export default async function SpacePage({ params }: PageProps<"/dashboard/spaces
         {!requests?.length ? (
           <p className="text-sm text-zinc-500">Todavía no has generado enlaces.</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="overflow-x-auto rounded-2xl card">
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase text-zinc-500">
                 <tr><th className="p-3">Cliente / ref.</th><th className="p-3">Estado</th><th className="p-3">Expira</th><th className="p-3" /></tr>
@@ -73,12 +74,13 @@ export default async function SpacePage({ params }: PageProps<"/dashboard/spaces
                       <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${color[st]}`}>{label[st]}</span></td>
                       <td className="p-3 text-zinc-500">{r.expires_at ? new Date(r.expires_at).toLocaleDateString("es") : "Nunca"}</td>
                       <td className="flex justify-end gap-2 p-3">
-                        {st === "pending" && <CopyButton text={url} label="Copiar enlace" />}
+                        {st === "pending" && <CopyButton text={url} label="Copiar enlace" message="Enlace copiado. ¡Envíaselo a tu cliente!" />}
                         {st === "pending" && canAdmin(org) && (
-                          <form action={revokeReviewRequest}>
+                          <ActionButtonForm action={revokeReviewRequest}
+                            confirm={{ title: "¿Revocar este enlace?", text: "Tu cliente ya no podrá dejar su reseña con él.", label: "Sí, revocar" }}>
                             <input type="hidden" name="id" value={r.id} />
-                            <button className="rounded-md border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50">Revocar</button>
-                          </form>
+                            <PendingButton className="btn-soft tone-red rounded-md px-2 py-1 text-xs">Revocar</PendingButton>
+                          </ActionButtonForm>
                         )}
                       </td>
                     </tr>
@@ -91,7 +93,7 @@ export default async function SpacePage({ params }: PageProps<"/dashboard/spaces
       </section>
 
       {canAdmin(org) && (
-        <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="space-y-4 rounded-2xl card p-6">
           <h2 className="text-lg font-semibold">Ajustes del space</h2>
           <SpaceForm
             action={updateSpace}

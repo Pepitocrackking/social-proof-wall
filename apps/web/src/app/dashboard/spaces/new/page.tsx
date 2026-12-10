@@ -13,7 +13,7 @@ export default async function NewSpacePage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <Link href="/dashboard" className="text-sm text-zinc-500 hover:underline">← Volver</Link>
       <h1 className="text-2xl font-semibold tracking-tight">Nuevo space</h1>
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="rounded-2xl card p-6">
         <SpaceForm action={createSpace} submitLabel="Crear space" />
       </div>
     </div>

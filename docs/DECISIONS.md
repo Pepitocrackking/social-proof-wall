@@ -101,3 +101,9 @@
 ## Disponibilidad (2026-12-10)
 - **Supabase gratis** pausa proyectos con poca actividad en 7 días: cron diario de Vercel (`/api/keepalive`, 12:00 UTC) que lee la vista pública. Reduce el riesgo, no es garantía; si se pausa, se restaura desde el panel.
 - **Fly.io sin tarjeta** es de prueba: cada máquina se detiene a los 5 min y el crédito de $1 caduca a los 7 días. Para que la widget-api siga activa hay que añadir tarjeta (https://fly.io/trial) o moverla a otro alojamiento. Pendiente del usuario.
+
+## Interfaz (2026-12-10) — pedido del usuario: color, movimiento y alertas
+- **Alertas:** `sonner` (toasts). Avisos tras un redirect con cookie `flash` que solo lleva una clave. Eliminar reseña y revocar enlace piden confirmación con `<dialog>` nativo.
+- **Animación:** `motion` para el texto; el resto es CSS (fondo, entrada de tarjetas, botones con rebote y onda). Todo se apaga con `prefers-reduced-motion`.
+- **Hover:** el bug era `hover:bg-*-50` sin variante oscura. Los botones usan `.btn-primary` / `.btn-soft` (+ `tone-*`), que solo tiñen el fondo. Verificar con `node scripts/e2e/hover-contrast.mjs`; alertas con `node scripts/e2e/alerts.mjs`.
+- El widget embebible (`embed-script`) no cambia: va en webs de terceros.

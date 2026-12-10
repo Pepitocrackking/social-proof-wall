@@ -13,4 +13,4 @@ export function slugify(s: string) {
 
 export const str = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
 
-export type ActionState = { error?: string; ok?: string } | undefined;
+export type ActionState = { error?: string; ok?: string; info?: string; warn?: string } | undefined;

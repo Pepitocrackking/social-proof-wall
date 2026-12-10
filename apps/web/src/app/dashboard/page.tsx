@@ -13,11 +13,11 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Spaces</h1>
+          <h1 className="text-gradient text-2xl font-bold tracking-tight">Spaces</h1>
           <p className="text-sm text-zinc-500">Cada space es un muro de reseñas con su propio formulario y widget.</p>
         </div>
         {canAdmin(org) && (
-          <Link href="/dashboard/spaces/new" className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700">Nuevo space</Link>
+          <Link href="/dashboard/spaces/new" className="btn-primary rounded-lg px-4 py-2 text-sm font-semibold">Nuevo space</Link>
         )}
       </div>
       {!spaces?.length ? (
@@ -25,10 +25,10 @@ export default async function DashboardPage() {
           Aún no tienes spaces. Crea el primero para generar enlaces de reseña.
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {spaces.map((s) => (
             <li key={s.id}>
-              <Link href={`/dashboard/spaces/${s.id}`} className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 transition hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900">
+              <Link href={`/dashboard/spaces/${s.id}`} className="card card-hover flex items-center gap-3 rounded-2xl p-4">
                 {s.logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={s.logo_url} alt="" className="h-10 w-10 rounded-lg object-cover" />

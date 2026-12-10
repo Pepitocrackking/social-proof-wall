@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { flash } from "@/lib/flash";
 import { SLUG_RE, slugify, str, type ActionState } from "@/lib/validation";
 
 export async function signIn(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -10,6 +11,7 @@ export async function signIn(_: ActionState, fd: FormData): Promise<ActionState>
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: "Email o contraseña incorrectos." };
+  await flash("login");
   redirect("/dashboard");
 }
 
@@ -22,12 +24,14 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
   const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) return { error: error.message };
   if (!data.session) return { ok: "Revisa tu correo para confirmar la cuenta y luego inicia sesión." };
+  await flash("signup");
   redirect("/onboarding");
 }
 
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  await flash("logout");
   redirect("/login");
 }
 
@@ -41,5 +45,6 @@ export async function createOrganization(_: ActionState, fd: FormData): Promise<
   if (error) {
     return { error: error.code === "23505" ? "Ese identificador ya está en uso." : "No se pudo crear la organización." };
   }
+  await flash("org");
   redirect("/dashboard");
 }
