@@ -95,4 +95,4 @@ Proyecto terminado y mergeado en main. Pendiente del usuario: revocar el token d
 - Regresión completa: phase2/3/4/6 E2E + `node scripts/db-test.mjs` (+ `supabase/tests/moderation.sql`) + `go test -race ./...` + `pnpm --filter embed-script test`
 
 ## Bloqueos / pendientes del usuario
-Ninguno.
+Fly.io en modo de prueba: añadir tarjeta en https://fly.io/trial (o mover la widget-api) antes de que caduque la prueba, o los widgets dejarán de cargar.
