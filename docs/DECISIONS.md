@@ -97,3 +97,7 @@
 - **pnpm 12:** exige aprobar scripts de build; `allowBuilds: esbuild: true` en `pnpm-workspace.yaml` (sin esto falla `pnpm install` en Docker/CI).
 - Capturas de fallo de E2E (`fail-*.png`) ignoradas en git.
 - **Despliegue real (2026-12-08):** el único proyecto Supabase existente era `erp-web-bridge-pruebas` (otro sistema); por decisión del usuario se creó uno nuevo `social-proof-wall` (us-east-2). Fly `dfw` (mia deprecada), 1 máquina. Vercel desplegado por CLI (el repo no se conectó a Git: "vercel git connect" necesita permisos del usuario en la app de Vercel).
+
+## Disponibilidad (2026-12-10)
+- **Supabase gratis** pausa proyectos con poca actividad en 7 días: cron diario de Vercel (`/api/keepalive`, 12:00 UTC) que lee la vista pública. Reduce el riesgo, no es garantía; si se pausa, se restaura desde el panel.
+- **Fly.io sin tarjeta** es de prueba: cada máquina se detiene a los 5 min y el crédito de $1 caduca a los 7 días. Para que la widget-api siga activa hay que añadir tarjeta (https://fly.io/trial) o moverla a otro alojamiento. Pendiente del usuario.
