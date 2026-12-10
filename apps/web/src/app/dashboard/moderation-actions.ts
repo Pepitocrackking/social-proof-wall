@@ -20,42 +20,56 @@ function refresh(spaceId: string) {
 }
 
 // RLS: solo admin+ puede escribir en testimonials; si no hay filas afectadas, no hubo permiso.
-async function update(fd: FormData, patch: Record<string, unknown>) {
+const DENIED = { error: "No se pudo guardar el cambio. ¿Tienes permiso de administrador?" };
+
+async function update(fd: FormData, patch: Record<string, unknown>, done: ActionState): Promise<ActionState> {
   await requireUser();
   const id = str(fd.get("id"));
   const spaceId = str(fd.get("space_id"));
   const supabase = await createClient();
-  await supabase.from("testimonials").update(patch).eq("id", id).eq("space_id", spaceId).select("id");
+  const { data } = await supabase.from("testimonials").update(patch).eq("id", id).eq("space_id", spaceId).select("id");
+  if (!data?.length) return DENIED;
   refresh(spaceId);
+  return done;
 }
 
-export async function setTestimonialStatus(fd: FormData) {
-  const status = str(fd.get("status"));
-  if (!(STATUSES as readonly string[]).includes(status)) return;
+const STATUS_ALERT: Record<(typeof STATUSES)[number], ActionState> = {
+  approved: { ok: "¡Reseña aprobada! Ya es pública." },
+  archived: { info: "Reseña archivada." },
+  pending: { info: "La reseña volvió a Pendientes." },
+};
+
+export async function setTestimonialStatus(fd: FormData): Promise<ActionState> {
+  const status = str(fd.get("status")) as (typeof STATUSES)[number];
+  if (!STATUSES.includes(status)) return { error: "Estado no válido." };
   // al sacar una reseña de "aprobadas" deja de estar destacada
-  await update(fd, status === "approved" ? { status } : { status, is_featured: false });
+  return update(fd, status === "approved" ? { status } : { status, is_featured: false }, STATUS_ALERT[status]);
 }
 
-export async function toggleFeatured(fd: FormData) {
-  await update(fd, { is_featured: str(fd.get("value")) === "true" });
+export async function toggleFeatured(fd: FormData): Promise<ActionState> {
+  const value = str(fd.get("value")) === "true";
+  return update(fd, { is_featured: value }, value ? { ok: "⭐ Reseña destacada." } : { info: "Ya no está destacada." });
 }
 
-export async function setVerified(fd: FormData) {
-  await update(fd, { verified: str(fd.get("value")) === "true" });
+export async function setVerified(fd: FormData): Promise<ActionState> {
+  const value = str(fd.get("value")) === "true";
+  return update(fd, { verified: value }, value ? { ok: "Cliente verificado ✓" } : { warn: "Verificación retirada." });
 }
 
-export async function saveTags(fd: FormData) {
+export async function saveTags(fd: FormData): Promise<ActionState> {
   const tags = parseTags(str(fd.get("tags")));
-  if (!tags) return;
-  await update(fd, { tags });
+  if (!tags) return { error: "Máximo 10 etiquetas de hasta 30 caracteres." };
+  return update(fd, { tags }, { ok: "Etiquetas guardadas." });
 }
 
-export async function deleteTestimonial(fd: FormData) {
+export async function deleteTestimonial(fd: FormData): Promise<ActionState> {
   await requireUser();
   const spaceId = str(fd.get("space_id"));
   const supabase = await createClient();
-  await supabase.from("testimonials").delete().eq("id", str(fd.get("id"))).eq("space_id", spaceId);
+  const { data } = await supabase.from("testimonials").delete().eq("id", str(fd.get("id"))).eq("space_id", spaceId).select("id");
+  if (!data?.length) return DENIED;
   refresh(spaceId);
+  return { ok: "Reseña eliminada." };
 }
 
 /** Importación manual (WhatsApp / Google Maps / email / otro): nace pendiente y sin verificar. */

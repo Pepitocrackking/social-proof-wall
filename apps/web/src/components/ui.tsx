@@ -1,8 +1,9 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import type { ComponentProps, ReactNode } from "react";
 import type { ActionState } from "@/lib/validation";
+import { notify } from "./notify";
 
 export const inputCls =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
@@ -24,7 +25,8 @@ export function SubmitButton({ children, className = "", ...p }: ComponentProps<
       {...p}
       type="submit"
       disabled={pending || p.disabled}
-      className={`rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:opacity-60 ${className}`}
+      data-pending={pending || undefined}
+      className={`btn-primary rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 ${className}`}
     >
       {pending ? "Un momento…" : children}
     </button>
@@ -50,6 +52,7 @@ export function ActionForm({
   encType?: string;
 }) {
   const [state, formAction] = useActionState(action, undefined);
+  useEffect(() => notify(state), [state]);
   return (
     <form action={formAction} className={className} encType={encType}>
       {children}

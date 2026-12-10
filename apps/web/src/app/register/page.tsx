@@ -14,7 +14,7 @@ export default function RegisterPage() {
         <SubmitButton className="w-full">Crear cuenta</SubmitButton>
       </ActionForm>
       <p className="text-center text-sm text-zinc-500">
-        ¿Ya tienes cuenta? <Link href="/login" className="font-medium text-violet-600 hover:underline">Inicia sesión</Link>
+        ¿Ya tienes cuenta? <Link href="/login" className="font-medium text-violet-700 hover:underline dark:text-violet-300">Inicia sesión</Link>
       </p>
     </AuthCard>
   );

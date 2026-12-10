@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireOrg, requireUser, canAdmin } from "@/lib/auth";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { flash } from "@/lib/flash";
 import { COLOR_RE, SLUG_RE, slugify, str, type ActionState } from "@/lib/validation";
 
 const MAX_LOGO = 2 * 1024 * 1024; // 2 MB
@@ -56,6 +57,7 @@ export async function createSpace(_: ActionState, fd: FormData): Promise<ActionS
     if (url) await supabase.from("spaces").update({ logo_url: url }).eq("id", data.id);
   }
   revalidatePath("/dashboard", "layout");
+  await flash("space");
   redirect(`/dashboard/spaces/${data.id}`);
 }
 
@@ -102,10 +104,11 @@ export async function createReviewRequest(_: ActionState, fd: FormData): Promise
   return { ok: "Enlace generado. Cópialo de la lista de abajo." };
 }
 
-export async function revokeReviewRequest(fd: FormData) {
+export async function revokeReviewRequest(fd: FormData): Promise<ActionState> {
   await requireUser();
   const id = str(fd.get("id"));
   const supabase = await createClient();
-  await supabase.from("review_requests").update({ status: "revoked" }).eq("id", id).eq("status", "pending");
+  const { data } = await supabase.from("review_requests").update({ status: "revoked" }).eq("id", id).eq("status", "pending").select("id");
   revalidatePath("/dashboard", "layout");
+  return data?.length ? { warn: "Enlace revocado: ya no admite reseñas." } : { error: "No se pudo revocar el enlace." };
 }

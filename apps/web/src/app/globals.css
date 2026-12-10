@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f3ff;
+  --foreground: #1c1633;
+  --surface: rgb(255 255 255 / 0.82);
+  --edge: rgb(124 58 237 / 0.18);
+  --blob-opacity: 0.55;
+  --spring: cubic-bezier(0.34, 1.8, 0.5, 1);
 }
 
 @theme inline {
@@ -14,13 +18,202 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0e0a24;
+    --foreground: #efecff;
+    --surface: rgb(30 22 62 / 0.72);
+    --edge: rgb(167 139 250 / 0.24);
+    --blob-opacity: 0.42;
+    /* grises teñidos de violeta: menos apagado en oscuro */
+    --color-zinc-400: #b3add6;
+    --color-zinc-500: #a59ecb;
+    --color-zinc-700: #4a3f7a;
+    --color-zinc-800: #2c2354;
+    --color-zinc-900: #19133a;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Fondo de color en movimiento, detrás de todas las páginas */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -25vmax;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--blob-opacity);
+}
+body::before {
+  background:
+    radial-gradient(circle at 25% 30%, #8b5cf6 0, transparent 32%),
+    radial-gradient(circle at 75% 70%, #ec4899 0, transparent 30%);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+body::after {
+  background:
+    radial-gradient(circle at 75% 25%, #06b6d4 0, transparent 28%),
+    radial-gradient(circle at 28% 75%, #f59e0b 0, transparent 24%);
+  animation: drift 24s ease-in-out infinite alternate-reverse;
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    box-shadow: 0 10px 30px -18px rgb(109 40 217 / 0.55);
+    /* "backwards": al terminar no bloquea el transform del hover */
+    animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .card-hover {
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    border-color: #a855f7;
+    box-shadow: 0 18px 36px -18px rgb(168 85 247 / 0.8);
+  }
+  .stagger > :nth-child(2) { animation-delay: 0.08s; }
+  .stagger > :nth-child(3) { animation-delay: 0.16s; }
+  .stagger > :nth-child(4) { animation-delay: 0.24s; }
+  .stagger > :nth-child(5) { animation-delay: 0.32s; }
+  .stagger > :nth-child(n + 6) { animation-delay: 0.4s; }
+
+  /* Botones: el texto mantiene su color y el hover solo tiñe el fondo */
+  .btn-primary,
+  .btn-soft {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary {
+    color: #fff;
+    background-image: linear-gradient(100deg, #6d28d9, #a21caf, #be185d, #6d28d9);
+    background-size: 300% 100%;
+    box-shadow: 0 8px 22px -10px rgb(162 28 175 / 0.9);
+    animation: shimmer 7s linear infinite;
+    transition: transform 0.45s var(--spring), box-shadow 0.3s;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 14px 28px -10px rgb(190 24 93 / 0.95);
+  }
+  .btn-soft {
+    --tone: #8b5cf6;
+    border-width: 1px;
+    border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+    background-color: color-mix(in srgb, var(--tone) 8%, transparent);
+    color: light-dark(color-mix(in srgb, var(--tone) 55%, black), color-mix(in srgb, var(--tone) 35%, white));
+    transition: transform 0.45s var(--spring), background-color 0.25s, border-color 0.25s;
+  }
+  .btn-soft:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--tone);
+    background-color: color-mix(in srgb, var(--tone) 22%, transparent);
+  }
+  .tone-green { --tone: #10b981; }
+  .tone-amber { --tone: #f59e0b; }
+  .tone-sky { --tone: #0ea5e9; }
+  .tone-red { --tone: #ef4444; }
+  .btn-primary:active:not(:disabled),
+  .btn-soft:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(90deg, #7c3aed, #db2777, #0891b2, #7c3aed);
+    background-size: 300% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 8s linear infinite;
+  }
+  @media (prefers-color-scheme: dark) {
+    .text-gradient {
+      background-image: linear-gradient(90deg, #c4b5fd, #f9a8d4, #67e8f9, #c4b5fd);
+    }
+  }
+
+  .ripple {
+    position: absolute;
+    border-radius: 999px;
+    background: currentColor;
+    pointer-events: none;
+    animation: ripple 0.6s ease-out forwards;
+  }
+  [data-pending]::after {
+    content: "";
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: 0.4em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 999px;
+    vertical-align: -0.1em;
+    animation: spin 0.7s linear infinite;
+  }
+  .confirm {
+    margin: auto;
+    width: min(92vw, 24rem);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid var(--edge);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+    animation: pop 0.4s var(--spring);
+  }
+  .confirm::backdrop { background: rgb(14 10 36 / 0.65); }
+
+  .rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+  /* Cinta de ejemplos en la portada */
+  .marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .marquee > div {
+    display: flex;
+    width: max-content;
+    animation: marquee 36s linear infinite;
+  }
+  .marquee:hover > div { animation-play-state: paused; }
+}
+
+:root { color-scheme: light dark; }
+
+@keyframes ripple {
+  from { transform: scale(0); opacity: 0.3; }
+  to { transform: scale(1); opacity: 0; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.85); }
+}
+@keyframes drift {
+  from { transform: translate3d(-6vmax, -3vmax, 0) rotate(-8deg) scale(1); }
+  to { transform: translate3d(6vmax, 4vmax, 0) rotate(10deg) scale(1.15); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes shimmer {
+  to { background-position: -300% 0; }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -74,7 +74,7 @@ export function WidgetCustomizer({ space, defaultColor, tags, apiUrl, siteUrl }:
 
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-      <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="space-y-4 rounded-2xl card p-5">
         <label className="block space-y-1 text-sm font-medium">Tema
           <select value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className={inputCls} name="theme">
             <option value="auto">Automático (según el visitante)</option>
@@ -107,10 +107,10 @@ export function WidgetCustomizer({ space, defaultColor, tags, apiUrl, siteUrl }:
           {failed && <p className="p-4 text-sm text-red-600">No se pudo cargar /embed.js. Ejecuta <code>pnpm build:embed</code>.</p>}
           <div ref={box} />
         </div>
-        <div className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="space-y-2 rounded-2xl card p-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Código para tu web</h2>
-            <CopyButton text={code} label="Copiar código" />
+            <CopyButton text={code} label="Copiar código" message="Código copiado. Pégalo en tu web." />
           </div>
           <pre data-testid="snippet" className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-zinc-100 p-3 text-xs dark:bg-zinc-800">{code}</pre>
           <p className="text-xs text-zinc-500">Pégalo donde quieras que aparezca el muro. Los cambios de moderación tardan hasta ~1 minuto en verse (caché).</p>

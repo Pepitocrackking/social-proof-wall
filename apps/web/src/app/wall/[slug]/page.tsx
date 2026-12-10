@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { AnimatedText } from "@/components/animated-text";
 import { createClient } from "@supabase/supabase-js";
 
 /** Vista pública del muro: lee SOLO la vista `widget_testimonials` (aprobadas) con la anon key. */
@@ -28,21 +29,21 @@ async function Wall({ params, searchParams }: PageProps<"/wall/[slug]">) {
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight">Lo que dicen nuestros clientes</h1>
+      <h1 className="text-3xl font-bold tracking-tight"><AnimatedText text="Lo que dicen nuestros clientes" /></h1>
       {!!tags.length && (
         <nav className="flex flex-wrap gap-2" aria-label="Etiquetas">
-          <a href={`/wall/${slug}`} className={`rounded-full border px-3 py-1 text-xs ${!activeTag ? "bg-zinc-900 text-white" : ""}`}>Todas</a>
+          <a href={`/wall/${slug}`} className={`${!activeTag ? "btn-primary" : "btn-soft"} rounded-full px-3 py-1 text-xs`}>Todas</a>
           {tags.map((t) => (
-            <a key={t} href={`/wall/${slug}?tag=${encodeURIComponent(t)}`} className={`rounded-full border px-3 py-1 text-xs ${activeTag === t ? "bg-zinc-900 text-white" : ""}`}>{t}</a>
+            <a key={t} href={`/wall/${slug}?tag=${encodeURIComponent(t)}`} className={`${activeTag === t ? "btn-primary" : "btn-soft"} rounded-full px-3 py-1 text-xs`}>{t}</a>
           ))}
         </nav>
       )}
       {!shown.length ? (
         <p className="text-sm text-zinc-500">Todavía no hay reseñas aprobadas.</p>
       ) : (
-        <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+        <ul className="stagger columns-1 gap-4 sm:columns-2 lg:columns-3">
           {shown.map((r) => (
-            <li key={r.id} data-testid="wall-item" className="mb-4 break-inside-avoid space-y-2 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <li key={r.id} data-testid="wall-item" className="card card-hover mb-4 break-inside-avoid space-y-2 rounded-2xl p-4">
               <p className="text-amber-500" aria-label={`${r.rating} estrellas`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</p>
               <p className="text-sm">{r.content}</p>
               <p className="text-sm font-medium">

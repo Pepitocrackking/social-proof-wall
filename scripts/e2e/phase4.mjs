@@ -77,7 +77,7 @@ try {
   await imp.locator("button:text-is('Marcar verificada')").click(); await wait();
   ok(sql("select verified from testimonials where author_name='E2E4 Importada'") === "t", "admin marca la importada como verificada");
   await page.reload();
-  await imp.locator("button:text-is('Eliminar')").click(); await wait();
+  await imp.locator("button:text-is('Eliminar')").click(); await page.click("dialog >> text=Sí, eliminar"); await wait(1200);
   ok(sql("select count(*) from testimonials where author_name='E2E4 Importada'") === "0", "eliminar funciona");
 
   // 6) Un miembro (no admin) ve la bandeja pero sin acciones, y RLS bloquea sus escrituras

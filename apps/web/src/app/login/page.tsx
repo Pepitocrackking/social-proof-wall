@@ -14,7 +14,7 @@ export default function LoginPage() {
         <SubmitButton className="w-full">Entrar</SubmitButton>
       </ActionForm>
       <p className="text-center text-sm text-zinc-500">
-        ¿No tienes cuenta? <Link href="/register" className="font-medium text-violet-600 hover:underline">Regístrate</Link>
+        ¿No tienes cuenta? <Link href="/register" className="font-medium text-violet-700 hover:underline dark:text-violet-300">Regístrate</Link>
       </p>
     </AuthCard>
   );

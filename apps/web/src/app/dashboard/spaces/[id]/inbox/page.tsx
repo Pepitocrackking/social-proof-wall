@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { canAdmin, requireOrg } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ImportForm } from "@/components/import-form";
+import { ActionButtonForm, PendingButton } from "@/components/action-button";
 import { deleteTestimonial, saveTags, setTestimonialStatus, setVerified, toggleFeatured } from "../../../moderation-actions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,7 +14,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 const ORIGIN: Record<string, string> = { whatsapp: "WhatsApp", google_maps: "Google Maps", email: "Email", other: "Otro" };
-const btn = "rounded-md border px-2.5 py-1 text-xs font-medium";
+const btn = "btn-soft rounded-md px-2.5 py-1 text-xs font-medium";
 
 export default async function InboxPage({ params, searchParams }: PageProps<"/dashboard/spaces/[id]/inbox">) {
   const { id } = await params;
@@ -59,7 +60,7 @@ export default async function InboxPage({ params, searchParams }: PageProps<"/da
             key={t.key}
             href={`/dashboard/spaces/${space.id}/inbox?tab=${t.key}`}
             aria-current={t.key === tab ? "page" : undefined}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${t.key === tab ? "border-violet-600 text-violet-700" : "border-transparent text-zinc-500 hover:text-zinc-900"}`}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${t.key === tab ? "border-violet-500 text-violet-700 dark:text-violet-300" : "border-transparent text-zinc-600 hover:border-violet-300 hover:text-violet-700 dark:text-zinc-400 dark:hover:text-violet-200"}`}
           >
             {t.label} <span className="ml-1 rounded-full bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800">{counts[t.key]}</span>
           </Link>
@@ -69,9 +70,9 @@ export default async function InboxPage({ params, searchParams }: PageProps<"/da
       {!items.length ? (
         <p className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">No hay reseñas en esta bandeja.</p>
       ) : (
-        <ul className="space-y-4">
+        <ul className="stagger space-y-4">
           {items.map((t) => (
-            <li key={t.id} data-testid="testimonial" className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+            <li key={t.id} data-testid="testimonial" className="space-y-3 rounded-2xl card p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{t.author_name}
@@ -101,35 +102,36 @@ export default async function InboxPage({ params, searchParams }: PageProps<"/da
               )}
               {admin && (
                 <div className="space-y-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                  <form action={saveTags} className="flex items-center gap-2">
+                  <ActionButtonForm action={saveTags} className="flex items-center gap-2">
                     <Hidden t={t} />
                     <input name="tags" defaultValue={t.tags.join(", ")} placeholder="Etiquetas: envío, calidad…" aria-label="Etiquetas"
                       className="w-full max-w-sm rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900" />
-                    <button className={`${btn} border-zinc-300 hover:bg-zinc-100`}>Guardar etiquetas</button>
-                  </form>
+                    <PendingButton className={btn}>Guardar etiquetas</PendingButton>
+                  </ActionButtonForm>
                   <div className="flex flex-wrap gap-2">
                     {t.status !== "approved" && (
-                      <form action={setTestimonialStatus}><Hidden t={t} /><input type="hidden" name="status" value="approved" />
-                        <button className={`${btn} border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700`}>Aprobar</button></form>
+                      <ActionButtonForm action={setTestimonialStatus}><Hidden t={t} /><input type="hidden" name="status" value="approved" />
+                        <PendingButton className={`${btn} tone-green`}>Aprobar</PendingButton></ActionButtonForm>
                     )}
                     {t.status !== "archived" && (
-                      <form action={setTestimonialStatus}><Hidden t={t} /><input type="hidden" name="status" value="archived" />
-                        <button className={`${btn} border-zinc-300 hover:bg-zinc-100`}>Archivar</button></form>
+                      <ActionButtonForm action={setTestimonialStatus}><Hidden t={t} /><input type="hidden" name="status" value="archived" />
+                        <PendingButton className={btn}>Archivar</PendingButton></ActionButtonForm>
                     )}
                     {t.status !== "pending" && (
-                      <form action={setTestimonialStatus}><Hidden t={t} /><input type="hidden" name="status" value="pending" />
-                        <button className={`${btn} border-zinc-300 hover:bg-zinc-100`}>Volver a pendiente</button></form>
+                      <ActionButtonForm action={setTestimonialStatus}><Hidden t={t} /><input type="hidden" name="status" value="pending" />
+                        <PendingButton className={btn}>Volver a pendiente</PendingButton></ActionButtonForm>
                     )}
                     {t.status === "approved" && (
-                      <form action={toggleFeatured}><Hidden t={t} /><input type="hidden" name="value" value={String(!t.is_featured)} />
-                        <button className={`${btn} border-amber-400 text-amber-700 hover:bg-amber-50`}>{t.is_featured ? "Quitar destacada" : "Destacar"}</button></form>
+                      <ActionButtonForm action={toggleFeatured}><Hidden t={t} /><input type="hidden" name="value" value={String(!t.is_featured)} />
+                        <PendingButton className={`${btn} tone-amber`}>{t.is_featured ? "Quitar destacada" : "Destacar"}</PendingButton></ActionButtonForm>
                     )}
                     {t.source === "imported" && (
-                      <form action={setVerified}><Hidden t={t} /><input type="hidden" name="value" value={String(!t.verified)} />
-                        <button className={`${btn} border-sky-400 text-sky-700 hover:bg-sky-50`}>{t.verified ? "Quitar verificación" : "Marcar verificada"}</button></form>
+                      <ActionButtonForm action={setVerified}><Hidden t={t} /><input type="hidden" name="value" value={String(!t.verified)} />
+                        <PendingButton className={`${btn} tone-sky`}>{t.verified ? "Quitar verificación" : "Marcar verificada"}</PendingButton></ActionButtonForm>
                     )}
-                    <form action={deleteTestimonial} className="ml-auto"><Hidden t={t} />
-                      <button className={`${btn} border-red-200 text-red-700 hover:bg-red-50`}>Eliminar</button></form>
+                    <ActionButtonForm action={deleteTestimonial} className="ml-auto"
+                      confirm={{ title: "¿Eliminar esta reseña?", text: "Se borra para siempre y desaparece del muro.", label: "Sí, eliminar" }}><Hidden t={t} />
+                      <PendingButton className={`${btn} tone-red`}>Eliminar</PendingButton></ActionButtonForm>
                   </div>
                 </div>
               )}
@@ -139,7 +141,7 @@ export default async function InboxPage({ params, searchParams }: PageProps<"/da
       )}
 
       {admin && (
-        <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="space-y-4 rounded-2xl card p-6">
           <h2 className="text-lg font-semibold">Importar reseña manualmente</h2>
           <p className="text-sm text-zinc-500">Para opiniones que llegaron por WhatsApp, Google Maps o email. Entra como pendiente y sin verificar.</p>
           <ImportForm spaceId={space.id} />

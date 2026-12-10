@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ReviewPage({ params }: PageProps<"/r/[token]">) {
   return (
-    <main className="flex flex-1 items-start justify-center bg-zinc-50 px-4 py-10 dark:bg-zinc-950">
+    <main className="flex flex-1 items-start justify-center px-4 py-10">
       <div className="w-full max-w-xl">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800" />}>
           <Content params={params} />
@@ -47,7 +47,7 @@ async function Content({ params }: { params: PageProps<"/r/[token]">["params"] }
   }
   const m = MESSAGES[status] ?? MESSAGES.not_found;
   return (
-    <div className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-800 dark:bg-zinc-900" data-state={status}>
+    <div className="space-y-2 rounded-2xl card p-8 text-center" data-state={status}>
       <h1 className="text-xl font-semibold">{m.title}</h1>
       <p className="text-sm text-zinc-500">{m.text}</p>
     </div>

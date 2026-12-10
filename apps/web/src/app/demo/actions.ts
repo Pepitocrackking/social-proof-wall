@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
 import { clientIp } from "@/lib/public-review";
+import { flash } from "@/lib/flash";
 
 export type DemoState = { error?: string } | undefined;
 
@@ -36,5 +37,6 @@ export async function createDemoLink(): Promise<DemoState> {
     .select("token")
     .single();
   if (error || !req) return { error: "No se pudo generar el enlace. Inténtalo de nuevo." };
+  await flash("demo");
   redirect(`/r/${req.token}`);
 }

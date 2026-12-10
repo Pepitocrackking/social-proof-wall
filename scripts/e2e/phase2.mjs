@@ -35,7 +35,7 @@ try {
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   ok(/^http:\/\/localhost:3000\/r\/[0-9a-f]{64}$/.test(clip), "URL copiada con formato /r/<token 64>: " + clip.slice(0, 40) + "…");
   // revocar
-  await page.click("text=Revocar"); await page.waitForSelector("text=Revocado"); ok(true, "enlace revocado");
+  await page.click("text=Revocar"); await page.click("dialog >> text=Sí, revocar"); await page.waitForSelector("td >> text=Revocado"); ok(true, "enlace revocado");
   // editar space
   await page.fill('input[name=headline]', "Titulo editado"); await page.click("button:has-text('Guardar cambios')");
   await page.waitForSelector("text=Cambios guardados"); ok(true, "space editado");
